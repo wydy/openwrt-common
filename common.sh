@@ -70,11 +70,6 @@ if [[ "${BENDI_VERSION}" == "2" ]]; then
   for var in "${VARIABLES[@]}"; do
     echo "${var}=${!var}" >> "${COMPILE_PATH}/relevance/settings.ini"
   done
-
-  if [[ "${REPO_URL}" == *"hanwckf"* ]]; then
-    sed -i "/REPO_BRANCH/d" "${COMPILE_PATH}/relevance/settings.ini"
-    echo "REPO_BRANCH=hanwckf-21.02" >> "${COMPILE_PATH}/relevance/settings.ini"
-  fi
 fi
 }
 
@@ -241,12 +236,6 @@ variable TARGET_SUBTARGET="$(awk -F '[="]+' '/TARGET_SUBTARGET/{print $2}' ${HOM
 variable TARGET_PROFILE_DG="$(awk -F '[="]+' '/TARGET_PROFILE/{print $2}' ${HOME_PATH}/.config)"
 if [[ -n "$(grep -Eo 'CONFIG_TARGET.*x86.*64.*=y' ${HOME_PATH}/.config)" ]]; then
   variable TARGET_PROFILE="x86-64"
-elif [[ -n "$(grep -Eo 'CONFIG_TARGET.*x86.*=y' ${HOME_PATH}/.config)" ]]; then
-  variable TARGET_PROFILE="x86-32"
-elif [[ -n "$(grep -Eo 'CONFIG_TARGET.*DEVICE.*phicomm.*n1=y' ${HOME_PATH}/.config)" ]]; then
-  variable TARGET_PROFILE="phicomm_n1"
-elif grep -Eq "TARGET_armvirt=y|TARGET_armsr=y" "$HOME_PATH/.config"; then
-  variable TARGET_PROFILE="armsr_rootfs_tar_gz"
 elif [[ -n "$(grep -Eo 'CONFIG_TARGET.*DEVICE.*=y' ${HOME_PATH}/.config)" ]]; then
   variable TARGET_PROFILE="$(grep -Eo "CONFIG_TARGET.*DEVICE.*=y" ${HOME_PATH}/.config | sed -r 's/.*DEVICE_(.*)=y/\1/')"
 else
@@ -260,14 +249,6 @@ echo -e "正在编译：${TARGET_PROFILE}\n"
 
 function Diy_management() {
 cd ${HOME_PATH}
-# 机型为armsr_rootfs_tar_gz的时,修改cpufreq代码适配Armvirt
-if [[ "${TARGET_BOARD}" =~ (armvirt|armsr) ]]; then
-  for X in $(find "${HOME_PATH}" -type d -name "luci-app-cpufreq"); do \
-    [[ -d "$X" ]] && \
-    sed -i 's/LUCI_DEPENDS.*/LUCI_DEPENDS:=\@\(arm\|\|aarch64\)/g' "$X/Makefile"; \
-  done
-fi
-
 # files文件夹删除LICENSE,README
 [[ -d "${HOME_PATH}/files" ]] && sudo chmod +x ${HOME_PATH}/files
 rm -rf ${HOME_PATH}/files/{LICENSE,README}
