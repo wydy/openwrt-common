@@ -9,9 +9,6 @@ echo "::group::使用apt安装必要软件包"
 # 更新ubuntu源
 apt -qq update -y
 
-# 升级ubuntu
-apt -qq full-upgrade -y
-
 # 安装编译openwrt的依赖
 apt -qq install -y ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential \
   bzip2 ccache clang cmake cpio curl device-tree-compiler ecj fastjar flex gawk gettext gcc-multilib \
@@ -30,9 +27,6 @@ chmod 0755 "/usr/bin/modify-firmware"
 }
 
 function update_apt_source(){
-apt-get autoremove -y --purge
-apt-get clean -y
-
 python3 --version
 gcc --version
 g++ --version
